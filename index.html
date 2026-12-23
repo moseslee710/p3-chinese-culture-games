@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>熊貓中華文化樂園・小三傳統節日 2D 評估遊戲</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="paper-texture" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <div class="nav-inner">
+      <button id="brandHomeBtn" class="brand" type="button">
+        <span class="brand-emblem" aria-hidden="true">🐼</span>
+        <div class="brand-text">
+          <span class="brand-title" data-i18n="siteTitle">熊貓中華文化樂園</span>
+          <span class="brand-subtitle" data-i18n="siteSubtitle">小三中國文化・熊貓陪你探索傳統節日</span>
+        </div>
+      </button>
+
+      <nav class="nav-actions" aria-label="Primary Navigation">
+        <button id="navLobbyBtn" class="nav-tab active" type="button" data-view="lobby">
+          <span aria-hidden="true">🎮</span>
+          <span data-i18n="navGames">遊戲大廳</span>
+        </button>
+        <button id="navReportBtn" class="nav-tab" type="button" data-view="report">
+          <span aria-hidden="true">📊</span>
+          <span data-i18n="navReport">學習診斷報告</span>
+          <span id="navReportBadge" class="nav-badge hidden">0</span>
+        </button>
+        <button id="soundToggleBtn" class="icon-pill" type="button" aria-label="Toggle Sound" title="音效開關">
+          <span id="soundIcon">🔊</span>
+        </button>
+        <button id="langToggleBtn" class="lang-toggle" type="button" aria-label="Switch Language">
+          <span class="lang-opt" data-lang-pill="zh">繁中</span>
+          <span class="lang-divider">/</span>
+          <span class="lang-opt" data-lang-pill="en">EN</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- VIEW 1: GAME LOBBY -->
+    <section id="lobbyView" class="view-section">
+      <div class="hero-banner">
+        <div class="hero-content">
+          <div class="hero-pill">
+            <span class="dot"></span>
+            <span data-i18n="heroBadge">小三中國文化・單元一：傳統節日（48 款系列架構）</span>
+          </div>
+          <h1 class="hero-title" data-i18n="heroTitle">在 2D 遊樂世界裏，輕鬆探索中華傳統節日</h1>
+          <p class="hero-desc" data-i18n="heroDesc">
+            告別沉悶文字選擇題！六款截然不同的 2D 動作與技巧小遊戲，透過畫布互動完成文化知識評估，並自動為學生生成專屬學習診斷報告。
+          </p>
+          <div class="hero-stats" id="heroStats"></div>
+        </div>
+        <div class="hero-art-badges" aria-hidden="true">
+          <div class="floating-medal medal-1">🐼</div>
+          <div class="floating-medal medal-2">🎋</div>
+          <div class="floating-medal medal-3">🏮</div>
+          <div class="floating-medal medal-4">🥮</div>
+        </div>
+      </div>
+
+      <!-- Curriculum Filter Strip -->
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" data-i18n="curriculumTitle">傳統節日評估遊戲列表</h2>
+          <p class="section-subtitle" data-i18n="curriculumSubtitle">點選任意節日卡片立即開玩，玩法各異、支援滑鼠與觸控操作</p>
+        </div>
+        <div class="filter-bar" id="filterBar"></div>
+      </div>
+
+      <!-- 16:9 Watercolor Illustration Game Cards Grid -->
+      <div class="games-grid" id="gamesGrid"></div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE CANVAS GAME STAGE -->
+    <section id="gameView" class="view-section hidden">
+      <div class="stage-topbar">
+        <button id="backToLobbyBtn" class="btn-secondary" type="button">
+          <span>←</span>
+          <span data-i18n="backToLobby">返回遊戲大廳</span>
+        </button>
+        <div class="stage-meta">
+          <span id="stageFestivalTag" class="festival-pill"></span>
+          <h2 id="stageGameTitle" class="stage-title"></h2>
+        </div>
+        <div class="stage-controls">
+          <button id="restartGameBtn" class="btn-secondary" type="button">
+            <span>↻</span>
+            <span data-i18n="restartGame">重新開始</span>
+          </button>
+          <button id="stageReportBtn" class="btn-outline" type="button">
+            <span>📊</span>
+            <span data-i18n="viewReport">查看診斷</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="gameCanvas" width="960" height="540"></canvas>
+          <div id="threeStageHost" class="three-stage-host hidden"></div>
+
+          <!-- Start Overlay (Picture-Book Preview before clicking Play) -->
+          <div id="gameStartOverlay" class="stage-overlay">
+            <div class="overlay-card">
+              <div class="overlay-thumb-wrap">
+                <img id="overlayThumb" class="overlay-thumb" src="" alt="" />
+                <span id="overlayGenrePill" class="overlay-genre-pill"></span>
+              </div>
+              <div class="overlay-body">
+                <h3 id="overlayTitle" class="overlay-title"></h3>
+                <p id="overlayHowTo" class="overlay-howto"></p>
+                <div id="overlayControlsHint" class="controls-chips"></div>
+                <button id="startPlayBtn" class="btn-primary btn-lg" type="button">
+                  <span aria-hidden="true">▶</span>
+                  <span data-i18n="startPlaying">開始遊玩</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post-Game Summary Overlay -->
+          <div id="gameSummaryOverlay" class="stage-overlay hidden">
+            <div class="overlay-card summary-card">
+              <div class="summary-confetti" aria-hidden="true">🐼🎋✨</div>
+              <h3 id="summaryHeading" class="overlay-title"></h3>
+              <p id="summarySubtext" class="overlay-howto"></p>
+              <div class="summary-metrics" id="summaryMetrics"></div>
+              <div class="summary-concepts" id="summaryConcepts"></div>
+              <div class="summary-actions">
+                <button id="summaryReplayBtn" class="btn-primary" type="button">
+                  <span>↻</span>
+                  <span data-i18n="playAgain">再玩一次</span>
+                </button>
+                <button id="summaryReportBtn" class="btn-accent" type="button">
+                  <span>📊</span>
+                  <span data-i18n="openDiagnosticReport">開啟學習診斷報告</span>
+                </button>
+                <button id="summaryLobbyBtn" class="btn-secondary" type="button" data-i18n="chooseAnotherGame">
+                  選擇其他遊戲
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle Touch / Hint Bar beneath Canvas -->
+        <div class="stage-footer">
+          <div id="stageControlTip" class="stage-tip"></div>
+          <div id="stageObjectivePill" class="stage-objective"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DIAGNOSTIC REPORT -->
+    <section id="reportView" class="view-section hidden">
+      <div class="report-header">
+        <div>
+          <span class="hero-pill"><span class="dot"></span><span data-i18n="reportBadge">即時評估分析</span></span>
+          <h2 class="section-title" data-i18n="reportTitle">小三中國文化・學習診斷報告</h2>
+          <p class="section-subtitle" data-i18n="reportSubtitle">
+            根據學生於各款 2D 互動遊戲中的真實操作表現，自動分析各傳統節日知識點的掌握程度。
+          </p>
+        </div>
+        <div class="report-header-actions">
+          <button id="reportBackLobbyBtn" class="btn-secondary" type="button" data-i18n="backToLobby">返回遊戲大廳</button>
+          <button id="resetReportBtn" class="btn-danger-ghost" type="button" data-i18n="resetRecords">重設評估紀錄</button>
+        </div>
+      </div>
+
+      <div id="reportOverviewCards" class="report-overview-grid"></div>
+      <div id="reportAdviceBanner" class="advice-banner"></div>
+      <div id="reportTopicList" class="report-topic-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footerText">中華文化遊樂評估館・小三中國文化（傳統節日單元）｜標準繁體書面語／English 即時雙語架構</p>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
